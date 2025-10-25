@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock In/Out Record</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #5f4444;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #291111;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(255,255,255,0.1);
+      width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      outline: none;
+      background: #2b2b2b;
+      color: #fff;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background: #007bff;
+      border: none;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #message {
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Stock In / Out Record</h2>
+
+    <form id="stockForm">
+      <label>Date</label>
+      <input type="date" name="date" class="data-input" required>
+
+      <label>Item Name</label>
+<select name="item" class="data-input" required>
+  <option value="">Select Item</option>
+  <option>Acrylic Sheet</option>
+  <option>Foam Board</option>
+  <option>Vinyl Roll</option>
+  <option>LED Strip</option>
+  <option>Wood Panel</option>
+  <option>Steel Rod</option>
+  <option>Aluminium Frame</option>
+  <option>Glass Panel</option>
+  <option>Adhesive Tape</option>
+  <option>Paint Bucket</option>
+</select>
+
+
+      <label>Quantity</label>
+      <input type="number" name="quantity" class="data-input" required>
+
+      <label>Transaction Type</label>
+      <select name="type" class="data-input" required>
+        <option value="">Select Type</option>
+        <option>In</option>
+        <option>Out</option>
+      </select>
+
+      <label>Job Name</label>
+      <input type="text" name="jobName" class="data-input">
+
+      <label>Job Number</label>
+      <input type="text" name="jobNumber" class="data-input">
+
+      <label>Notes</label>
+      <textarea name="notes" rows="3" class="data-input"></textarea>
+
+      <button type="submit" id="saveBtn">Save</button>
+    </form>
+
+    <div id="message"></div>
+  </div>
+
+  <script>
+    // 🔗 Replace this with your own Google Apps Script Web App URL
+    const scriptURL = "https://script.google.com/macros/s/AKfycbz5QrzX-p9GEig4fLPBQbKbWP5mxo5eAuJgkspfXm1ENuKuQfSxESPbqBEJV-Qt1BXy/exec";
+
+    const form = document.getElementById("stockForm");
+    const message = document.getElementById("message");
+    const inputs = document.querySelectorAll('.data-input');
+
+    // Smooth field navigation (Enter or Arrow keys)
+    inputs.forEach((input, index) => {
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          const next = inputs[index + 1];
+          if (next) next.focus();
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          const prev = inputs[index - 1];
+          if (prev) prev.focus();
+        }
+      });
+    });
+
+    // Submit form
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById("saveBtn");
+      saveBtn.disabled = true;
+      message.textContent = "Saving...";
+
+      fetch(scriptURL, { method: "POST", body: new FormData(form) })
+        .then(res => {
+          message.textContent = "✅ Data saved successfully!";
+          form.reset();
+          inputs[0].focus();
+        })
+        .catch(err => {
+          message.textContent = "❌ Error: " + err.message;
+        })
+        .finally(() => {
+          saveBtn.disabled = false;
+        });
+    });
+  </script>
+</body>
+</html>
